@@ -1,0 +1,5 @@
+# Fichier supplémentaire monté dans le pod
+files:
+  collection.json: |
+    { "version": 1,
+      "chapters": [] }

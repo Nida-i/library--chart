@@ -1,0 +1,6 @@
+# Base déployée avec le composant
+postgresql:
+  enabled: true
+secretEnv:
+  DB_USERNAME: ci
+  DB_PASSWORD: ci

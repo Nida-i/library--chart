@@ -1,0 +1,10 @@
+# Composant fictif qui utilise la library, pour la tester
+apiVersion: v2
+name: api--sample
+type: application
+version: 0.0.0
+appVersion: "0.0.0"
+dependencies:
+  - name: library--chart
+    version: ">=0.0.0"
+    repository: file://../..

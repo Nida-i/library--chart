@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        fetch-depth: 0   # tags, pour vérifier la version
+
+    # Une version publiée ne change jamais : modifier le chart impose une nouvelle version
+    - name: Check chart version
+      env:
+        BASE: origin/${{ github.base_ref }}
+      run: |
+        VERSION=$(yq .version Chart.yaml)
+        if ! git diff --quiet "$BASE...HEAD" -- Chart.yaml values.yaml templates \
+          && git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+          echo "::error file=Chart.yaml::La version $VERSION est déjà publiée : augmenter version"
+          exit 1
+        fi
+
+    - name: Test chart
+      run: bash tests/run.sh

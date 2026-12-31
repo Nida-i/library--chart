@@ -1,0 +1,6 @@
+apiVersion: v2
+name: library--chart
+description: Templates shared by the Helm charts of the organization's components
+type: library
+# À augmenter dans chaque PR qui modifie le chart : la fusion dans main publie cette version
+version: 0.1.0

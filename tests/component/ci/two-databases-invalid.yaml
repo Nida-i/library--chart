@@ -1,0 +1,8 @@
+# Base embarquée et base existante à la fois
+postgresql:
+  enabled: true
+externalDatabase:
+  host: postgres.example.org
+secretEnv:
+  DB_USERNAME: ci
+  DB_PASSWORD: ci
