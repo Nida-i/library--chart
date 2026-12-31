@@ -1,0 +1,53 @@
+name: Release
+
+# Publie la version de Chart.yaml si elle ne l'est pas encore
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # création du tag et de la GitHub Release
+      packages: write   # publication du chart sur ghcr.io
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      with:
+        fetch-depth: 0
+
+    - name: Read version
+      id: version
+      run: |
+        VERSION=$(yq .version Chart.yaml)
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+          echo "::notice::$VERSION est déjà publiée : rien à faire"
+          echo "publish=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Test chart
+      if: steps.version.outputs.publish == 'true'
+      run: bash tests/run.sh
+
+    - name: Publish chart, tag and release
+      if: steps.version.outputs.publish == 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REGISTRY_USER: ${{ github.actor }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        set -euo pipefail
+        REPOSITORY="oci://ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/charts"
+        echo "$GH_TOKEN" | helm registry login ghcr.io --username "$REGISTRY_USER" --password-stdin
+        helm package . --destination dist
+        helm push "dist/library--chart-$VERSION.tgz" "$REPOSITORY"
+        gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes \
+          --notes "Chart : \`$REPOSITORY/library--chart --version $VERSION\`"

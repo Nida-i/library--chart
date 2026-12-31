@@ -1,0 +1,8 @@
+# Une valeur fausse, nulle ou vide doit bien remplacer celle de la library
+replicaCount: 0
+applicationConfig: ""
+securityContext:
+  readOnlyRootFilesystem: false
+ingress:
+  enabled: true
+  host: ci.example.org

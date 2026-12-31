@@ -1,0 +1,7 @@
+# Base existante, hors de la release
+externalDatabase:
+  host: postgres.example.org
+  port: 5433
+secretEnv:
+  DB_USERNAME: ci
+  DB_PASSWORD: ci
